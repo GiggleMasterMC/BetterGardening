@@ -2,6 +2,12 @@
     "required": true,
     "package": "io.github.gigglemastermc.bettergardening.mixin",
     "compatibilityLevel": "JAVA_25",
-    "mixins": ["BoneMealItemMixin", "BendingTrunkPlacerMixin", "TreeFeatureMixin"],
+    "mixins": [
+        "BoneMealItemMixin",
+        "BendingTrunkPlacerMixin",
+        "TreeFeatureMixin",
+        "FlowerPotBlockMixin",
+        "BlockTransformerMixin"
+    ],
     "injectors": { "defaultRequire": 1 }
 }

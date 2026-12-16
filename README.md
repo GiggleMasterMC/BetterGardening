@@ -4,7 +4,7 @@
 
 Vanilla-friendly gardening improvements for flowers, trees and decorative plants. Server-side only, no new blocks or items.
 
-Version 0.0.2 for Minecraft 26.3 with Fabric
+Version 0.0.3 for Minecraft 26.3 with Fabric
 
 ## Azaleas
 
@@ -22,7 +22,29 @@ Use one bone meal on a planted flower to drop a copy without breaking the origin
 
 **Wither roses cannot be copied.** Both players and dispensers keep their bone meal when they try
 
-Golden dandelions, chorus flowers and spore blossoms can be copied. Modded flowers tagged `minecraft:flowers` work if they have an item and no bone meal behavior of their own. Leaves, saplings, crops and potted plants keep their usual behavior
+Golden dandelions, chorus flowers and spore blossoms can be copied. Modded flowers tagged `minecraft:flowers` work if they have an item and no bone meal behavior of their own. Bone meal still works as usual on leaves, saplings, crops and potted plants
+
+## Flower pots
+
+Use a different plant on a filled pot to swap them. In Survival, the new plant goes in and **the old one drops on the ground**, even if you have room in your inventory
+
+The plant has to fit in a pot. Using the same plant costs nothing. An empty hand still takes the plant out. In Creative you can try different plants without using any up or leaving a pile on the floor
+
+## Lily pads, ferns and hanging roots
+
+One bone meal gives you one item. Dispensers work too
+
+| Use bone meal on | What drops | What stays |
+| --- | --- | --- |
+| Lily pad | One lily pad | The original pad and the water below it |
+| Either half of a large fern | One small fern | Both halves of the large fern |
+| Hanging roots | One hanging roots item | The roots, their support and any water in the block |
+
+A small fern still grows into a large fern first. If the ceiling is too low, you keep the bone meal
+
+## Dirt paths
+
+Sneak and use a shovel on a dirt path to turn it back into dirt. In Survival this costs one point of durability. If someone is standing on the path, the extra pixel of dirt would go through their feet. Clear the path and try again
 
 ## Installation
 
@@ -38,6 +60,6 @@ With JDK 25, run `./gradlew build runGameTest` on Linux or
 
 The tests compare trunk height and direction against vanilla growth with fixed seeds. They also check clearance, rooted dirt, blossom placement, sneaking, a dispenser and a failed click followed by growth without a player
 
-Flower tests check the item cost, drop count and original plant, including both halves of tall flowers. With Friends&Foes installed, the tests also check buttercups
+The [GameTests](docs/development.md#what-the-tests-cover) also check item costs, drops, pot swaps and blocked paths. With Friends & Foes installed, they also check buttercups
 
 [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Development](docs/development.md) · [Contributing](CONTRIBUTING.md)

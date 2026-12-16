@@ -5,12 +5,12 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BoneMealItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -21,10 +21,11 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-public final class FlowerGameTests {
+public final class PlantGameTests {
     private static final BlockPos PLANT = new BlockPos(3, 2, 3);
 
     @GameTest
@@ -89,7 +90,7 @@ public final class FlowerGameTests {
     public void dispenserCanFarmFlowers(GameTestHelper helper) {
         helper.setBlock(PLANT.below(), Blocks.DIRT);
         helper.setBlock(PLANT, Blocks.POPPY);
-        helper.assertValueEqual(dispense(helper), 1, "Dispenser should spend one bone meal");
+        helper.assertValueEqual(dispense(helper, PLANT), 1, "Dispenser should spend one bone meal");
         helper.assertBlockPresent(Blocks.POPPY, PLANT);
         helper.assertItemEntityCountIs(Items.POPPY, PLANT, 1, 1);
         helper.succeed();
@@ -102,22 +103,109 @@ public final class FlowerGameTests {
         helper.assertValueEqual(useBoneMeal(helper, PLANT), 2, "Bone meal left in the player's hand");
         helper.assertBlockPresent(Blocks.WITHER_ROSE, PLANT);
         helper.assertItemEntityNotPresent(Items.WITHER_ROSE, PLANT, 1);
-        helper.assertValueEqual(dispense(helper), 2, "Bone meal left in the dispenser");
+        helper.assertValueEqual(dispense(helper, PLANT), 2, "Bone meal left in the dispenser");
         helper.assertBlockPresent(Blocks.WITHER_ROSE, PLANT);
         helper.assertItemEntityNotPresent(Items.WITHER_ROSE, PLANT, 1);
         helper.succeed();
     }
 
-    private static int dispense(GameTestHelper helper) {
-        var source = helper.absolutePos(PLANT).north();
+    @GameTest
+    public void lilyPadStaysOnItsWaterSource(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.WATER);
+        helper.setBlock(PLANT, Blocks.LILY_PAD);
+        checkCopies(helper, PLANT, Items.LILY_PAD, 0);
+        helper.assertBlockState(PLANT.below(), Blocks.WATER.defaultBlockState());
+        helper.succeed();
+    }
+
+    @GameTest
+    public void hangingRootsKeepTheirSupportAndWater(GameTestHelper helper) {
+        helper.setBlock(PLANT.above(), Blocks.ROOTED_DIRT);
+        helper.setBlock(PLANT, Blocks.HANGING_ROOTS);
+        checkCopies(helper, PLANT, Items.HANGING_ROOTS, 0);
+        helper.setBlock(PLANT, Blocks.HANGING_ROOTS.defaultBlockState()
+                .setValue(BlockStateProperties.WATERLOGGED, true));
+        checkCopies(helper, PLANT, Items.HANGING_ROOTS, 2);
+        helper.assertBlockPresent(Blocks.ROOTED_DIRT, PLANT.above());
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fernGrowsBeforeEitherHalfCanDropSmallFerns(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.DIRT);
+        helper.setBlock(PLANT, Blocks.FERN);
+        click(helper, PLANT);
+        helper.assertItemEntityNotPresent(Items.FERN, PLANT, 2);
+        helper.assertBlockPresent(Blocks.LARGE_FERN, PLANT);
+        helper.assertBlockPresent(Blocks.LARGE_FERN, PLANT.above());
+        var lower = helper.getBlockState(PLANT);
+        var upper = helper.getBlockState(PLANT.above());
+        checkCopies(helper, PLANT, Items.FERN, 0);
+        checkCopies(helper, PLANT.above(), Items.FERN, 2);
+        helper.assertBlockState(PLANT, lower);
+        helper.assertBlockState(PLANT.above(), upper);
+        helper.assertItemEntityNotPresent(Items.LARGE_FERN, PLANT, 2);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void blockedFernAndMissedPadCostNothing(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.WATER);
+        helper.assertValueEqual(dispense(helper, PLANT), 2, "Dispenser aimed above water");
+        helper.assertBlockState(PLANT.below(), Blocks.WATER.defaultBlockState());
+        helper.assertItemEntityNotPresent(Items.LILY_PAD, PLANT, 1);
+        helper.setBlock(PLANT.below(), Blocks.DIRT);
+        helper.setBlock(PLANT, Blocks.FERN);
+        helper.setBlock(PLANT.above(), Blocks.STONE);
+        helper.assertValueEqual(useBoneMeal(helper, PLANT), 2, "Blocked fern, player");
+        helper.assertValueEqual(dispense(helper, PLANT), 2, "Blocked fern, dispenser");
+        helper.assertItemEntityNotPresent(Items.FERN, PLANT, 1);
+        helper.assertBlockPresent(Blocks.FERN, PLANT);
+        helper.assertBlockPresent(Blocks.STONE, PLANT.above());
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dispensersCannotRepotOrRestorePaths(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.STONE);
+        helper.setBlock(PLANT, Blocks.POTTED_CACTUS);
+        dispense(helper, PLANT, new ItemStack(Items.POPPY));
+        helper.assertBlockPresent(Blocks.POTTED_CACTUS, PLANT);
+        helper.assertItemEntityCountIs(Items.POPPY, PLANT, 1, 1);
+        helper.assertItemEntityNotPresent(Items.CACTUS, PLANT, 1);
+
+        helper.setBlock(PLANT, Blocks.DIRT_PATH);
+        dispense(helper, PLANT, new ItemStack(Items.IRON_SHOVEL));
+        helper.assertBlockPresent(Blocks.DIRT_PATH, PLANT);
+        helper.assertItemEntityCountIs(Items.IRON_SHOVEL, PLANT, 1, 1);
+        helper.succeed();
+    }
+
+    private static void checkCopies(GameTestHelper helper, BlockPos pos, Item drop, int previous) {
+        var original = helper.getBlockState(pos);
+        click(helper, pos);
+        helper.assertBlockState(pos, original);
+        helper.assertItemEntityCountIs(drop, pos, 2, previous + 1);
+        helper.assertValueEqual(dispense(helper, pos), 1, "Dispenser bone meal left");
+        helper.assertBlockState(pos, original);
+        helper.assertItemEntityCountIs(drop, pos, 2, previous + 2);
+    }
+
+    private static int dispense(GameTestHelper helper, BlockPos target) {
+        return dispense(helper, target, new ItemStack(Items.BONE_MEAL, 2));
+    }
+
+    // Tick the dispenser itself so the game selects the behavior and updates the slot
+    private static int dispense(GameTestHelper helper, BlockPos target, ItemStack stack) {
+        var source = helper.absolutePos(target).north();
         var level = helper.getLevel();
-        var state = Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.SOUTH);
+        var state = Blocks.DISPENSER.defaultBlockState()
+                .setValue(DispenserBlock.FACING, Direction.SOUTH);
         level.setBlockAndUpdate(source, state);
         var entity = (DispenserBlockEntity) level.getBlockEntity(source);
-        var meal = new ItemStack(Items.BONE_MEAL, 2);
-        DispenserBlock.DISPENSER_REGISTRY.get(Items.BONE_MEAL).dispense(
-                new BlockSource(level, source, state, entity), meal);
-        return meal.getCount();
+        entity.setItem(0, stack);
+        state.tick(level, source, level.getRandom());
+        return entity.getItem(0).getCount();
     }
 
     @GameTest

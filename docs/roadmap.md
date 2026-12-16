@@ -3,40 +3,18 @@
 The [README](../README.md) covers the current version. Everything below is
 a proposal. The order reflects what we'd try first, with no release dates attached
 
-Keep the mod server-side. Use existing plants, items and controls. Keep Fabric API
-as a test dependency where possible. If another mod already handles an interaction,
-leave it alone
+## What counts as Vanilla Plus?
 
-## First up
+If you overshoot with bone meal, you should be able to fix one spot in the garden
+without digging up the whole bed. That's the scale we're aiming for
 
-### Direct Repotting
+- Use existing plants, tools and controls. No new items, menus or progression
+- Keep ordinary planting, harvesting and natural growth intact. If vanilla or
+  another mod already handles a click, leave it alone
+- Run only when someone uses a tool or grows a plant. No garden scans or timers
+- Keep the mod server-side and Fabric API a test dependency where possible
 
-Use a different plant on a filled flower pot. The new plant goes in and the old
-one goes back into your inventory. If your inventory is full, the old plant drops
-beside the pot
-
-Only swap plants with a matching potted form. Using the same plant twice costs
-nothing. An empty hand still removes the plant. In Creative, swap the display
-without consuming or dropping items. Dispensers leave pots alone
-
-### Renewable Lily Pads
-
-Use one bone meal on a lily pad to drop one more pad. The original stays on the
-water. You choose where the next one goes, even if the pond is already full
-
-Try this with dispensers facing the pad too. A miss shouldn't consume bone meal
-or change the water underneath
-
-### Renewable Ferns
-
-Keep the usual growth from a fern to a large fern. Use one bone meal on either
-half of a large fern to drop one small fern. The large fern stays put, so you
-can grow another one elsewhere
-
-Check both halves with a player and a dispenser. A blocked small fern mustn't
-start dropping copies just because it can't grow
-
-## More control over small gardens
+## Trees
 
 ### Compact Azaleas
 
@@ -47,23 +25,6 @@ Face the desired bend or sneak for a random one, just like a full-sized tree
 Keep the flowering azalea's single 20% blossom roll. Check the shorter canopy
 against walls and ceilings before placing any logs. Leave the shears intact.
 Dispensers and growth without a player keep their current behavior
-
-### Hanging Root Propagation
-
-Use one bone meal on hanging roots to drop one copy, including from a dispenser.
-Leave the roots and their support in place. This lets you spread roots across a
-ceiling without introducing a new chain of root blocks
-
-### Path Restoration
-
-Sneak and use a shovel on a dirt path to turn that block back into dirt. Charge
-one point of durability in Survival only after the change succeeds. Leave a
-normal shovel click alone
-
-Check the extra height first. If the restored block would intersect a player or
-mob, leave the path alone. Dispensers don't restore paths
-
-## Tree and ground cover experiments
 
 ### Controlled Acacia Growth
 
@@ -84,6 +45,36 @@ Skip the nest if the entrance would be blocked or the tree already has one
 Use the game's nest placement and bee population rules. Test both azalea types
 with and without flowers, including compact trees. Keep dispensers and natural
 growth unchanged during the experiment
+
+## Ground cover
+
+### Trimming
+
+Use shears on either half of tall grass or a large fern to cut it back to short
+grass or a small fern. Leave the lower plant in place and drop nothing. Breaking
+the plant with shears still harvests it as usual
+
+Check that both halves match before changing either block. One cut should cost
+one point of durability in Survival, even when you click the top half
+
+### Petal Pruning
+
+Use shears on pink petals or wildflowers to thin the patch by one. Keep its
+orientation and leave the last flower alone. You can still break the patch to
+harvest it
+
+Check all four amounts. Only a successful cut should wear the shears. No drops
+from pruning, so adding and trimming petals can't produce extra items
+
+### Targeted Moss Growth
+
+Sneak and use bone meal on a block next to moss to turn just that block into
+moss. Try this first on a garden path where one stray block of moss would
+ruin the pattern
+
+Require a shared face with a moss block and a target vanilla moss can replace.
+Spend one bone meal on success. Leave neighboring blocks alone and keep the
+usual spread when using bone meal directly on moss
 
 ### Controlled Grass Growth
 

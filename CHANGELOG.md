@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.3 for Minecraft 26.3
+
+- Swap plants in occupied flower pots. The old plant drops on the ground in Survival
+- Use bone meal on lily pads or hanging roots to drop one copy
+- Use bone meal on either half of a large fern to get a small fern
+- Sneak and use a shovel to turn an unoccupied dirt path back into dirt
+
 ## 0.0.2 for Minecraft 26.3
 
 - Wither roses no longer drop copies when players or dispensers use bone meal on them

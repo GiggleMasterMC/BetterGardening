@@ -6,7 +6,8 @@
     "entrypoints": {
         "fabric-gametest": [
             "io.github.gigglemastermc.bettergardening.AzaleaGameTests",
-            "io.github.gigglemastermc.bettergardening.FlowerGameTests"
+            "io.github.gigglemastermc.bettergardening.PlantGameTests",
+            "io.github.gigglemastermc.bettergardening.GardenInteractionGameTests"
         ]
     }
 }
