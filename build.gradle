@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'io.github.gigglemastermc'
-version = '0.0.4'
+version = '0.0.5'
 
 dependencies {
     minecraft 'com.mojang:minecraft:26.3'

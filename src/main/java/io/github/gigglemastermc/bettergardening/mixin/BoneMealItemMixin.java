@@ -3,10 +3,12 @@ package io.github.gigglemastermc.bettergardening.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import io.github.gigglemastermc.bettergardening.gardening.DirectedGrowth;
 import io.github.gigglemastermc.bettergardening.gardening.PlantPropagation;
 import io.github.gigglemastermc.bettergardening.tree.AzaleaGrowth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -19,6 +21,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BoneMealItem.class)
 abstract class BoneMealItemMixin {
+    @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
+    private void betterGardening$growOne(
+            UseOnContext context, CallbackInfoReturnable<InteractionResult> callback) {
+        if (context.isSecondaryUseActive()) {
+            var result = DirectedGrowth.apply(context);
+            if (result != InteractionResult.PASS) {
+                callback.setReturnValue(result);
+            }
+        }
+    }
+
     @WrapOperation(
             method = "useOn",
             at = @At(

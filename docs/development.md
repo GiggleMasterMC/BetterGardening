@@ -17,7 +17,34 @@ Use JDK 25 and the checked-in Gradle wrapper
 The workflow runs the build and dedicated server GameTests on Linux and
 Windows. Fabric API is a test dependency. The built mod is in `build/libs/`
 
+## How the growth shortcuts work
+
+The [controls](../README.md#grow-one-block-at-a-time) apply to sneaking players.
+`DirectedGrowth` checks the hand before choosing the action. A rejected shortcut
+ends the click so vanilla can't spend the bone meal on grass or water plants
+
+- Planting targets the air above `minecraft:grass_block`. A flower sample must
+  be a single-block plant in `minecraft:small_flowers`, pass the same checks as a
+  [direct copy](../README.md#flowers) and yield the item the player is holding.
+  Only the default block state gets planted. Item names and components stay on
+  the sample
+- Vanilla includes wither roses in both flower tags. `PlantPropagation` rejects
+  the block and the item explicitly. Tag changes can't opt them back in
+- Moss targets `minecraft:moss_replaceable`, excluding `minecraft:moss_blocks`,
+  `minecraft:cave_vines` and blocks with a block entity. Only a loaded neighbor
+  of type `minecraft:moss_block` can start the spread. The full block must fit
+
 ## What the tests cover
+
+- Swapping hands on the same grass block selects short grass or moss. Moss needs
+  a shared face in one of six directions. A diagonal neighbor doesn't count
+- Planting keeps the flower sample. A second player can't overwrite the plant.
+  Water and invalid samples block the shortcut without triggering random growth
+- Players and dispensers can't copy planted or potted wither roses. Even a
+  renamed rose fails as a sample. Changing the ground under a rose adds no drops
+- Adventure rules apply to both hands. Moss can't grow through a chicken's feet on mud
+- Ordinary grass growth and direct use on moss still consume bone meal.
+  Creative keeps its stack and a dispenser can't turn stone into moss
 
 - Pruning keeps the patch facing the same way and stops at one flower. Refilling
   the patch with bone meal produces no extra drops

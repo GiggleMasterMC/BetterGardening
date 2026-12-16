@@ -4,6 +4,12 @@ Better Gardening runs on a dedicated Fabric server with unmodified clients.
 Stick to existing plants, items and controls. Keep Fabric API in the tests
 where possible
 
+## Grow one block at a time in 0.0.5 (BG-14)
+
+Sneak with bone meal in your main hand to grow grass or plant a small flower.
+Swap hands and leave your main hand empty for moss. The
+[controls](../README.md#grow-one-block-at-a-time) cover costs and exceptions
+
 ## Shears in 0.0.4
 
 - Thin pink petals or wildflowers by one without rotating the patch or
@@ -27,30 +33,9 @@ The [changelog](../CHANGELOG.md) lists when each feature was added
   Both kinds grow one block taller when you use bone meal. A flowering azalea
   has a 20% chance to hang one spore blossom if there's room
 
-## Grow one block at a time (BG-14)
+## Trees
 
 The remaining ideas are proposals, with no release dates attached
-
-**Open question.** A grass block next to moss qualifies for both actions below.
-Which one should a sneak-click with bone meal trigger? Settle that before adding
-either shortcut. One click should never do both
-
-### Targeted moss growth
-
-Sneak and use bone meal on a block that shares a face with moss. Turn just that
-block into moss for one bone meal, provided vanilla moss can replace it.
-Using bone meal directly on moss should still spread it as usual
-
-### Controlled grass growth
-
-Sneak and use bone meal on a grass block to grow short grass on that spot.
-Try holding a small flower in your offhand to plant a copy there instead.
-Spend one bone meal and keep the sample
-
-The flower must qualify for copying and survive there. An occupied spot or an
-unsupported sample should cost nothing. Normal use and dispensers keep the usual spread
-
-## Trees
 
 Keep dispensers and growth without a player unchanged for all three ideas
 

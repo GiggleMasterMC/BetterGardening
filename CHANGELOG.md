@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.5 for Minecraft 26.3
+
+- Sneak with bone meal in your main hand to grow short grass on one grass block
+- Hold a small flower in your offhand to plant a copy instead. Wither roses stay excluded
+- Swap the bone meal to your offhand and leave your main hand empty to turn one
+  block touching moss into moss. Click moss itself for the usual spread
+
 ## 0.0.4 for Minecraft 26.3
 
 - Use shears to thin pink petals or wildflowers one at a time. The last flower stays

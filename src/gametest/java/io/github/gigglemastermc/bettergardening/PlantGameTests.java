@@ -8,10 +8,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -96,12 +98,36 @@ public final class PlantGameTests {
     public void witherRosesCannotBeCopied(GameTestHelper helper) {
         helper.setBlock(PLANT.below(), Blocks.SOUL_SAND);
         helper.setBlock(PLANT, Blocks.WITHER_ROSE);
-        helper.assertValueEqual(useBoneMeal(helper, PLANT), 2, "Bone meal left in the player's hand");
-        helper.assertBlockPresent(Blocks.WITHER_ROSE, PLANT);
-        helper.assertItemEntityNotPresent(Items.WITHER_ROSE, PLANT, 1);
+        var player = GameTestInteractions.player(helper, GameType.SURVIVAL);
+        for (var hand : InteractionHand.values()) {
+            for (boolean sneaking : List.of(false, true)) {
+                player.setShiftKeyDown(sneaking);
+                var meal = new ItemStack(Items.BONE_MEAL, 2);
+                GameTestInteractions.use(helper, player, hand, meal, PLANT);
+                helper.assertValueEqual(meal.getCount(), 2, "Bone meal left in " + hand);
+                helper.assertBlockPresent(Blocks.WITHER_ROSE, PLANT);
+                helper.assertItemEntityNotPresent(Items.WITHER_ROSE);
+                player.setItemInHand(hand, ItemStack.EMPTY);
+            }
+        }
         helper.assertValueEqual(dispense(helper, PLANT), 2, "Bone meal left in the dispenser");
         helper.assertBlockPresent(Blocks.WITHER_ROSE, PLANT);
-        helper.assertItemEntityNotPresent(Items.WITHER_ROSE, PLANT, 1);
+        helper.assertItemEntityNotPresent(Items.WITHER_ROSE);
+
+        helper.setBlock(PLANT, Blocks.POTTED_WITHER_ROSE);
+        helper.assertValueEqual(useBoneMeal(helper, PLANT), 2, "Potted rose");
+        helper.assertValueEqual(dispense(helper, PLANT), 2, "Dispenser facing a potted rose");
+        helper.assertBlockPresent(Blocks.POTTED_WITHER_ROSE, PLANT);
+        helper.assertItemEntityNotPresent(Items.WITHER_ROSE);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dispensersCannotTurnStoneIntoMoss(GameTestHelper helper) {
+        helper.setBlock(PLANT, Blocks.STONE);
+        helper.setBlock(PLANT.east(), Blocks.MOSS_BLOCK);
+        helper.assertValueEqual(dispense(helper, PLANT), 2, "Unused bone meal");
+        helper.assertBlockPresent(Blocks.STONE, PLANT);
         helper.succeed();
     }
 

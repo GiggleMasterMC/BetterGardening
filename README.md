@@ -4,7 +4,56 @@
 
 Vanilla-friendly gardening improvements for flowers, trees and decorative plants. Server-side only, no new blocks or items.
 
-Version 0.0.4 for Minecraft 26.3 with Fabric
+Version 0.0.5 for Minecraft 26.3 with Fabric
+
+## Grow one block at a time
+
+Hold **Shift** to sneak and right-click the ground. **F** swaps your hands
+with the default controls. Without sneaking, grass and moss spread as usual
+
+| Main hand | Offhand      | Click                        | Result                                 |
+| --------- | ------------ | ---------------------------- | -------------------------------------- |
+| Bone meal | Empty        | Grass block                  | One tuft of short grass                |
+| Bone meal | Small flower | Grass block                  | One planted copy. You keep the flower  |
+| Empty     | Bone meal    | Ground touching a moss block | Only the clicked block turns into moss |
+
+For example, aim at a grass block next to moss with bone meal in your main
+hand and your offhand empty. Sneak-click for a tuft of grass. If you want
+moss instead, press **F** before clicking. You can keep aiming at the same block
+
+Each successful shortcut costs **one bone meal** in Survival. Creative keeps
+the stack. Dispensers can't use these shortcuts
+
+### Grass and flowers
+
+Click the grass block itself. The space directly above it must be air.
+Even water or an existing tuft of grass blocks planting
+
+Hold a small flower such as a poppy in your offhand to plant one of the same
+kind. The flower must qualify for [copying](#flowers) and survive on grass.
+You keep the sample. The new plant appears above the block without an item drop
+
+**Wither roses never work, even if renamed.** A tall flower, a spore blossom
+or anything else that isn't an eligible small flower also blocks the shortcut.
+If the spot or sample is invalid, nothing grows and you keep the bone meal
+
+### Moss
+
+Leave your main hand empty and click the block you want to replace. It must
+share a face with a regular moss block. Above and below count. Diagonals,
+moss carpets and pale moss don't
+
+In vanilla 26.3, the following blocks work
+
+- Grass blocks, podzol and mycelium
+- Dirt, coarse dirt and rooted dirt
+- Mud and muddy mangrove roots
+- Stone, granite, diorite, andesite, tuff and deepslate
+
+Only the clicked block changes. The shortcut adds no plants. If there's no
+adjacent moss or something is standing in the way on mud, you keep the bone
+meal. Click moss itself to spread it as usual. Cave vines keep their own
+bone meal behavior
 
 ## Shears
 
@@ -33,7 +82,7 @@ Each flowering azalea you grow has a 20% chance to hang one spore blossom under 
 
 Use one bone meal on a planted flower to drop a copy without breaking the original. Dispensers work too. Pink petals and wildflowers fill their block first and drop a copy once it holds four
 
-**Wither roses cannot be copied.** Both players and dispensers keep their bone meal when they try
+**Wither roses cannot be copied.** Players and dispensers keep their bone meal when they try
 
 Golden dandelions, chorus flowers and spore blossoms can be copied. Modded flowers tagged `minecraft:flowers` work if they have an item and no bone meal behavior of their own. Bone meal still works as usual on leaves, saplings, crops and potted plants
 
