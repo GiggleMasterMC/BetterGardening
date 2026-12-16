@@ -19,6 +19,13 @@ Windows. Fabric API is a test dependency. The built mod is in `build/libs/`
 
 ## What the tests cover
 
+- Pruning keeps the patch facing the same way and stops at one flower. Refilling
+  the patch with bone meal produces no extra drops
+- Cutting either half of tall grass or a large fern costs one use in Survival.
+  A second player clicking the other half has nothing left to cut
+- Mismatched halves and tall flowers stay put. Creative keeps tool durability,
+  Adventure restrictions still apply and dispensers leave the plants alone
+- Shears still stop kelp growth and harvesting a large fern still drops two ferns
 - Both azalea types follow the player's direction and grow one block taller
 - Sneaking picks a random bend. Dispensers and growth without a player use the usual height
 - A blocked attempt leaves the plant intact and cannot affect the next tree

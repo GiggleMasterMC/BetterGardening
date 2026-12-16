@@ -7,7 +7,8 @@
         "BendingTrunkPlacerMixin",
         "TreeFeatureMixin",
         "FlowerPotBlockMixin",
-        "BlockTransformerMixin"
+        "BlockTransformerMixin",
+        "ShearsItemMixin"
     ],
     "injectors": { "defaultRequire": 1 }
 }

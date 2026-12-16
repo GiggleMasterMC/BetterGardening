@@ -177,6 +177,23 @@ public final class PlantGameTests {
     }
 
     @GameTest
+    public void dispensersLeavePatchesAndTallGrassAlone(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.DIRT);
+        var patch = Blocks.WILDFLOWERS.defaultBlockState().setValue(FlowerBedBlock.AMOUNT, 3);
+        helper.setBlock(PLANT, patch);
+        var shears = new ItemStack(Items.SHEARS);
+        helper.assertValueEqual(dispense(helper, PLANT, shears), 1, "Shears stay in the dispenser");
+        helper.assertBlockState(PLANT, patch);
+        DoublePlantBlock.placeAt(helper.getLevel(), Blocks.TALL_GRASS.defaultBlockState(),
+                helper.absolutePos(PLANT), Block.UPDATE_NONE);
+        helper.assertValueEqual(dispense(helper, PLANT, shears), 1, "Dispenser kept its shears");
+        helper.assertBlockPresent(Blocks.TALL_GRASS, PLANT);
+        helper.assertBlockPresent(Blocks.TALL_GRASS, PLANT.above());
+        helper.assertValueEqual(shears.getDamageValue(), 0, "Unused shears");
+        helper.succeed();
+    }
+
+    @GameTest
     public void dispensersCannotRepotOrRestorePaths(GameTestHelper helper) {
         helper.setBlock(PLANT.below(), Blocks.STONE);
         helper.setBlock(PLANT, Blocks.POTTED_CACTUS);

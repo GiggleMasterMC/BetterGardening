@@ -4,7 +4,20 @@
 
 Vanilla-friendly gardening improvements for flowers, trees and decorative plants. Server-side only, no new blocks or items.
 
-Version 0.0.3 for Minecraft 26.3 with Fabric
+Version 0.0.4 for Minecraft 26.3 with Fabric
+
+## Shears
+
+Right-click a plant with shears to trim it. Break it with shears to harvest it as usual
+
+| Plant | One right-click |
+| --- | --- |
+| Pink petals or wildflowers | Remove one flower without rotating the patch. The last flower stays |
+| Tall grass | Cut either half to leave short grass |
+| Large fern | Cut either half to leave a small fern |
+
+A successful cut drops nothing and costs one durability in Survival. Creative
+keeps the shears intact. Dispensers leave these plants alone
 
 ## Azaleas
 

@@ -1,5 +1,7 @@
 package io.github.gigglemastermc.bettergardening;
 
+import static io.github.gigglemastermc.bettergardening.GameTestInteractions.player;
+
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -137,14 +139,8 @@ public final class GardenInteractionGameTests {
         helper.succeed();
     }
 
-    private static ServerPlayer player(GameTestHelper helper, GameType mode) {
-        return (ServerPlayer) helper.makeMockServerPlayer(mode);
-    }
-
-    // Let Minecraft dispatch block vs item use and apply the game mode's costs
     private static void use(
             GameTestHelper helper, ServerPlayer player, InteractionHand hand, ItemStack stack) {
-        var hit = GameTestInteractions.prepareBlockUse(player, hand, stack, helper.absolutePos(TARGET));
-        player.gameMode.useItemOn(player, helper.getLevel(), stack, hand, hit);
+        GameTestInteractions.use(helper, player, hand, stack, TARGET);
     }
 }

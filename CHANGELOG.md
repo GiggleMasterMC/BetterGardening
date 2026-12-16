@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.4 for Minecraft 26.3
+
+- Use shears to thin pink petals or wildflowers one at a time. The last flower stays
+- Trim either half of tall grass or a large fern to leave the short plant in place
+- Both cuts cost one durability in Survival and drop nothing. Break the plant to harvest it
+
 ## 0.0.3 for Minecraft 26.3
 
 - Swap plants in occupied flower pots. The old plant drops on the ground in Survival

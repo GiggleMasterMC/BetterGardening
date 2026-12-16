@@ -1,11 +1,16 @@
 # Better Gardening roadmap
 
-Too many petals in a flower bed? You should be able to snip one off and leave
-the rest where you planted them. That's the scale we're aiming for
-
 Better Gardening runs on a dedicated Fabric server with unmodified clients.
 Stick to existing plants, items and controls. Keep Fabric API in the tests
-where possible. The order below is a proposal, with no release dates attached
+where possible
+
+## Shears in 0.0.4
+
+- Thin pink petals or wildflowers by one without rotating the patch or
+  removing the last flower (BG-10)
+- Trim either half of tall grass or a large fern to leave the short plant (BG-08)
+
+The [shears guide](../README.md#shears) covers the controls and costs
 
 ## Already in 0.0.3
 
@@ -22,26 +27,9 @@ The [changelog](../CHANGELOG.md) lists when each feature was added
   Both kinds grow one block taller when you use bone meal. A flowering azalea
   has a 20% chance to hang one spore blossom if there's room
 
-## Try shears next
-
-Both cuts should cost one point of durability in Survival and drop nothing.
-Breaking the plant with shears should still harvest it as usual
-
-### Petal pruning (BG-10)
-
-Use shears on pink petals or wildflowers to thin the patch by one. Keep its
-orientation. Leave the last flower alone
-
-Check all four amounts. Bone meal already fills a patch up to four before it
-drops a copy. Pruning and refilling the same patch shouldn't produce a free item
-
-### Trimming (BG-08)
-
-Use shears on either half of tall grass or a large fern. Leave short grass or
-a small fern at the base. Check that the two halves belong together before
-changing either block
-
 ## Grow one block at a time (BG-14)
+
+The remaining ideas are proposals, with no release dates attached
 
 **Open question.** A grass block next to moss qualifies for both actions below.
 Which one should a sneak-click with bone meal trigger? Settle that before adding
