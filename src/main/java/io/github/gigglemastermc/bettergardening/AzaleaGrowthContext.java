@@ -1,22 +1,44 @@
 package io.github.gigglemastermc.bettergardening;
 
-import java.util.Optional;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+import org.jspecify.annotations.Nullable;
 
 /** Scoped to one bone meal attempt, including sneaking players who want a random bend */
 public record AzaleaGrowthContext(
-        ServerLevel level, BlockPos origin, Optional<Direction> direction, boolean flowering) {
-    public static final ScopedValue<AzaleaGrowthContext> CURRENT = ScopedValue.newInstance();
+        ServerLevel level, BlockPos origin, @Nullable Direction direction, boolean flowering) {
+    private static final ThreadLocal<AzaleaGrowthContext> CURRENT = new ThreadLocal<>();
     private static final int BLOSSOM_ONE_IN = 5;
 
-    public static boolean appliesTo(WorldGenLevel level, BlockPos origin) {
-        return CURRENT.isBound() && CURRENT.get().level == level && CURRENT.get().origin.equals(origin);
+    public boolean grow(BooleanSupplier action) {
+        var previous = CURRENT.get();
+        CURRENT.set(this);
+        try {
+            return action.getAsBoolean();
+        } finally {
+            // Another mod may have triggered this growth inside a second bone meal action
+            CURRENT.set(previous);
+        }
+    }
+
+    public static @Nullable AzaleaGrowthContext current(LevelAccessor level) {
+        // World generation uses a region and never has a player click to look up
+        if (!(level instanceof ServerLevel)) {
+            return null;
+        }
+        var current = CURRENT.get();
+        return current != null && current.level == level ? current : null;
+    }
+
+    public static @Nullable AzaleaGrowthContext at(LevelAccessor level, BlockPos origin) {
+        var current = current(level);
+        return current != null && current.origin.equals(origin) ? current : null;
     }
 
     public void tryHangBlossom(Set<BlockPos> logs) {

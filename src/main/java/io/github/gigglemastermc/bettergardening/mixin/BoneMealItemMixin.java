@@ -1,11 +1,9 @@
 package io.github.gigglemastermc.bettergardening.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.gigglemastermc.bettergardening.AzaleaGrowthContext;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -21,6 +19,8 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BoneMealItem.class)
 abstract class BoneMealItemMixin {
@@ -44,40 +44,44 @@ abstract class BoneMealItemMixin {
                 var bend = new AzaleaGrowthContext(
                         server,
                         pos.immutable(),
-                        context.isSecondaryUseActive()
-                                ? Optional.empty()
-                                : Optional.of(context.getHorizontalDirection()),
+                        context.isSecondaryUseActive() ? null : context.getHorizontalDirection(),
                         flowering);
-                // A failed attempt must not steer the next tree
-                return ScopedValue.where(AzaleaGrowthContext.CURRENT, bend)
-                        .call(() -> grow.call(stack, level, pos));
+                return bend.grow(() -> grow.call(stack, level, pos));
             }
         }
         return grow.call(stack, level, pos);
     }
 
-    // Players and dispensers share this fallback after vanilla declines the bone meal
-    @ModifyReturnValue(method = "growCrop", at = @At("RETURN"))
-    private static boolean betterGardening$propagate(
-            boolean handled, ItemStack stack, Level level, BlockPos pos) {
-        if (handled || !(level instanceof ServerLevel) || !stack.is(Items.BONE_MEAL)) {
-            return handled;
+    // Players and dispensers both pass through here with the target state already loaded
+    @Inject(
+            method = "growCrop",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/block/state/BlockState;getBlock()"
+                            + "Lnet/minecraft/world/level/block/Block;"),
+            cancellable = true)
+    private static void betterGardening$propagate(
+            ItemStack stack,
+            Level level,
+            BlockPos pos,
+            CallbackInfoReturnable<Boolean> callback,
+            @Local BlockState state) {
+        // Leave the entire attempt to a plant with its own bone meal behavior, even if it fails
+        if (state.getBlock() instanceof BonemealableBlock
+                || !(level instanceof ServerLevel)
+                || !stack.is(Items.BONE_MEAL)) {
+            return;
         }
 
-        var copy = betterGardening$copyOf(level.getBlockState(pos));
-        if (copy == Items.AIR) {
-            return false;
+        var copy = betterGardening$copyOf(state);
+        if (copy != Items.AIR) {
+            Block.popResource(level, pos, new ItemStack(copy));
+            stack.shrink(1);
+            callback.setReturnValue(true);
         }
-        Block.popResource(level, pos, new ItemStack(copy));
-        stack.shrink(1);
-        return true;
     }
 
     private static Item betterGardening$copyOf(BlockState state) {
-        // A blocked fern or failed growth roll must never turn into a copy
-        if (state.getBlock() instanceof BonemealableBlock) {
-            return Items.AIR;
-        }
         if (state.is(Blocks.LARGE_FERN)) {
             return Items.FERN;
         }

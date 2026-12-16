@@ -23,9 +23,8 @@ abstract class BendingTrunkPlacerMixin {
             Direction random,
             @Local(argsOnly = true) WorldGenLevel level,
             @Local(argsOnly = true) BlockPos origin) {
-        return AzaleaGrowthContext.appliesTo(level, origin)
-                ? AzaleaGrowthContext.CURRENT.get().direction().orElse(random)
-                : random;
+        var current = AzaleaGrowthContext.at(level, origin);
+        return current == null || current.direction() == null ? random : current.direction();
     }
 
     // Keep the extra block below the canopy instead of adding another layer of foliage
@@ -39,6 +38,6 @@ abstract class BendingTrunkPlacerMixin {
             int start,
             @Local(argsOnly = true) WorldGenLevel level,
             @Local(argsOnly = true) BlockPos origin) {
-        return AzaleaGrowthContext.appliesTo(level, origin) ? start + 1 : start;
+        return AzaleaGrowthContext.at(level, origin) == null ? start : start + 1;
     }
 }

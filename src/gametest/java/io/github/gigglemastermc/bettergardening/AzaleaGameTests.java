@@ -2,7 +2,6 @@ package io.github.gigglemastermc.bettergardening;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -129,7 +128,7 @@ public final class AzaleaGameTests {
         }
         level.setBlockAndUpdate(tip.east(), Blocks.OAK_LOG.defaultBlockState());
         level.setBlockAndUpdate(tip.below(), Blocks.STONE.defaultBlockState());
-        var tree = new AzaleaGrowthContext(level, origin, Optional.of(Direction.EAST), true);
+        var tree = new AzaleaGrowthContext(level, origin, Direction.EAST, true);
         for (int seed = 0; seed < 100; seed++) {
             level.getRandom().setSeed(seed);
             boolean expected = level.getRandom().nextInt(5) == 0;
@@ -161,6 +160,32 @@ public final class AzaleaGameTests {
                 new BlockSource(level, source, dispenser, entity), new ItemStack(Items.BONE_MEAL));
         level.removeBlock(source, false);
         helper.assertTrue(tree(helper, pos).equals(vanilla), "Dispenser changed the vanilla tree");
+        helper.succeed();
+    }
+
+    @GameTest(structure = PLOT)
+    public void nestedGrowthRestoresTheOuterClickAfterAnException(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(CENTER);
+        var outer = new AzaleaGrowthContext(level, pos, Direction.WEST, true);
+        var inner = new AzaleaGrowthContext(level, pos.east(), null, false);
+        var failure = new IllegalStateException("Interrupted growth");
+
+        outer.grow(() -> {
+            try {
+                inner.grow(() -> {
+                    helper.assertTrue(AzaleaGrowthContext.at(level, pos.east()) == inner, "Nested click");
+                    helper.assertTrue(AzaleaGrowthContext.at(level, pos) == null, "Wrong origin");
+                    throw failure;
+                });
+                helper.fail("Growth swallowed the exception");
+            } catch (IllegalStateException ex) {
+                helper.assertTrue(ex == failure, "Growth replaced the exception");
+            }
+            helper.assertTrue(AzaleaGrowthContext.at(level, pos) == outer, "Outer click was lost");
+            return true;
+        });
+        helper.assertTrue(AzaleaGrowthContext.current(level) == null, "Outer click leaked");
         helper.succeed();
     }
 
@@ -211,7 +236,7 @@ public final class AzaleaGameTests {
         var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
         helper.getLevel().getRandom().setSeed(seed);
         meal.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
-        helper.assertFalse(AzaleaGrowthContext.CURRENT.isBound(), "Growth context survived the click");
+        helper.assertTrue(AzaleaGrowthContext.current(helper.getLevel()) == null, "Growth context survived the click");
     }
 
     private static int topLog(GameTestHelper helper, BlockPos pos) {

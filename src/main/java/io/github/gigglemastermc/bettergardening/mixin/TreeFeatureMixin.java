@@ -1,6 +1,7 @@
 package io.github.gigglemastermc.bettergardening.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.gigglemastermc.bettergardening.AzaleaGrowthContext;
 import java.util.Set;
@@ -12,8 +13,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(TreeFeature.class)
 abstract class TreeFeatureMixin {
@@ -28,20 +27,17 @@ abstract class TreeFeatureMixin {
             int height,
             @Local(argsOnly = true) WorldGenLevel level,
             @Local(argsOnly = true) BlockPos origin) {
-        return AzaleaGrowthContext.appliesTo(level, origin) ? height + 1 : height;
+        return AzaleaGrowthContext.at(level, origin) == null ? height : height + 1;
     }
 
     // Only consider this tree's own logs once the leaves and decorations are in place
-    @Inject(method = "updateLeaves", at = @At("TAIL"))
-    private static void betterGardening$blossom(
-            LevelAccessor level,
-            BoundingBox bounds,
-            Set<BlockPos> logs,
-            Set<BlockPos> decorations,
-            Set<BlockPos> roots,
-            CallbackInfoReturnable<DiscreteVoxelShape> callback) {
-        if (AzaleaGrowthContext.CURRENT.isBound() && AzaleaGrowthContext.CURRENT.get().level() == level) {
-            AzaleaGrowthContext.CURRENT.get().tryHangBlossom(logs);
+    @ModifyReturnValue(method = "updateLeaves", at = @At("TAIL"))
+    private static DiscreteVoxelShape betterGardening$blossom(
+            DiscreteVoxelShape leaves, LevelAccessor level, BoundingBox bounds, Set<BlockPos> logs) {
+        var current = AzaleaGrowthContext.current(level);
+        if (current != null) {
+            current.tryHangBlossom(logs);
         }
+        return leaves;
     }
 }

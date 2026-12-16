@@ -17,6 +17,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerBedBlock;
@@ -162,6 +163,21 @@ public final class PlantGameTests {
         helper.assertItemEntityNotPresent(Items.FERN, PLANT, 1);
         helper.assertBlockPresent(Blocks.FERN, PLANT);
         helper.assertBlockPresent(Blocks.STONE, PLANT.above());
+        helper.succeed();
+    }
+
+    @GameTest
+    public void wheatStillGrowsAndStopsAtMaturity(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.FARMLAND);
+        var ripe = Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, CropBlock.MAX_AGE);
+        helper.setBlock(PLANT, ripe.setValue(CropBlock.AGE, CropBlock.MAX_AGE - 1));
+        click(helper, PLANT);
+        helper.assertBlockState(PLANT, ripe);
+        helper.assertValueEqual(useBoneMeal(helper, PLANT), 2, "Ripe wheat, player");
+        helper.assertValueEqual(dispense(helper, PLANT), 2, "Ripe wheat, dispenser");
+        helper.assertBlockState(PLANT, ripe);
+        helper.assertItemEntityNotPresent(Items.WHEAT, PLANT, 1);
+        helper.assertItemEntityNotPresent(Items.WHEAT_SEEDS, PLANT, 1);
         helper.succeed();
     }
 
