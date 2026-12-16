@@ -34,3 +34,38 @@ Windows. Fabric API is a test dependency. The built mod is in `build/libs/`
 
 With Friends & Foes installed in the test runtime, the flower tests also cover
 its buttercup. State which other mods you ran when reporting a compatibility test
+
+## Compare interaction costs
+
+Run the [benchmark](../benchmarks/GardenBenchmark.java) separately from the
+normal build. It starts five fresh JVMs per server and rotates the starting order
+
+```sh
+./gradlew -I benchmarks/run.gradle benchmark
+```
+
+```powershell
+.\gradlew.bat -I benchmarks/run.gradle benchmark
+```
+
+Vanilla runs Minecraft's GameTest server from the server bundle cached by Loom.
+The Fabric runs share the same loader and GameTest modules. Compare `gardening`
+with `fabric` to isolate the cost of the built JAR. To include a second JAR,
+add `"-Pcandidate=build/benchmarks/candidate.jar"` to the command
+
+Each row in `build/benchmarks/runner/results.csv` reports median nanoseconds
+and bytes allocated on the server thread per operation. Each JVM measures
+15 batches after warmup. The logs next to the CSV show each run. Use
+`-Pruns=1` for a smoke test and an odd number of runs for comparisons
+
+The `_crop` rows call `growCrop` directly. The `_click` rows also include
+the item handler. Neither measures network traffic or a whole server tick
+
+Runs with Better Gardening also measure three actions that vanilla doesn't provide
+
+- `large_fern` drops one small fern
+- `creative_pot` swaps one plant in Creative mode
+- `path_pair` restores a path to dirt and flattens it again, counting both clicks as one round trip
+
+The runner checks that each server repeats the same operations across runs.
+If you supply a candidate, both JARs must cover the same actions, including every baseline case

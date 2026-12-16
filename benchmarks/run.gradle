@@ -1,0 +1,134 @@
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
+
+interface BenchmarkServices {
+    @Inject ExecOperations getExec()
+}
+
+// Keep the benchmark off the mod classpath and out of normal builds
+gradle.projectsEvaluated {
+    def repo = gradle.rootProject
+    def sets = repo.sourceSets
+    def runtime = sets.gametest.runtimeClasspath - sets.gametest.output - sets.main.output
+    def output = repo.layout.buildDirectory.dir('benchmarks/runner').get().asFile
+    def version = repo.configurations.minecraft.dependencies.first().version
+    def server = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${version}/minecraft-server.jar")
+    def launcher = repo.javaToolchains.launcherFor(repo.java.toolchain)
+    def plot = repo.file('src/gametest/resources/data/bettergardening_test/gametest/structure/plot.snbt')
+    def services = repo.objects.newInstance(BenchmarkServices)
+    def compile = repo.tasks.register('compileGardenBenchmark', JavaCompile) {
+        source repo.file('benchmarks/GardenBenchmark.java')
+        classpath = runtime
+        destinationDirectory.set(new File(output, 'classes'))
+        javaCompiler.set(repo.javaToolchains.compilerFor(repo.java.toolchain))
+        options.compilerArgs.add('-proc:none')
+    }
+    def probe = repo.tasks.register('gardenBenchmarkJar', Jar) {
+        dependsOn compile
+        from compile
+        from repo.file('benchmarks/fabric.mod.json')
+        from(plot) { into 'data/bettergardening_test/gametest/structure' }
+        archiveFileName.set('garden-benchmark.jar')
+        destinationDirectory.set(output)
+    }
+    def mod = repo.tasks.named('jar')
+    repo.tasks.register('benchmark') {
+        group = 'verification'
+        description = 'Compare Minecraft, Fabric and Better Gardening in fresh server JVMs'
+        dependsOn probe, mod
+        doLast {
+            int runs = (repo.findProperty('runs') ?: '5') as int
+            if (runs < 1 || runs % 2 == 0) {
+                throw new GradleException('Choose a positive odd number of runs')
+            }
+            def vanilla = new File(output, 'server')
+            repo.sync {
+                from repo.zipTree(server)
+                include 'META-INF/versions/**/*.jar', 'META-INF/libraries/**/*.jar'
+                into vanilla
+            }
+            def pack = new File(output, 'packs/garden')
+            def test = new File(pack, 'data/garden/test_instance/measure.json')
+            test.parentFile.mkdirs()
+            new File(pack, 'pack.mcmeta').text = '''
+                {"pack":{"description":"Benchmark","min_format":121,"max_format":121}}
+            '''
+            test.text = '''
+                {"type":"minecraft:function","environment":"minecraft:default",
+                 "function":"garden:measure","max_ticks":40,"structure":"garden:plot"}
+            '''
+            new File(output, 'server.properties').text = 'server-ip=127.0.0.1\nserver-port=0\n'
+
+            def jars = [gardening: mod.get().archiveFile.get().asFile]
+            if (repo.hasProperty('candidate')) {
+                jars.candidate = repo.file(repo.property('candidate'))
+                if (!jars.candidate.isFile()) {
+                    throw new GradleException("Missing candidate JAR: ${jars.candidate}")
+                }
+            }
+            def cases = ['vanilla', 'fabric'] + jars.keySet()
+            // Mod-only actions have no comparable vanilla operation
+            def operations = [:]
+            def rows = [:].withDefault { [:].withDefault { [] } }
+            runs.times { round ->
+                // Rotate the starting server to reduce bias from warm caches and clock changes
+                cases.size().times { offset ->
+                    def name = cases[(round + offset) % cases.size()]
+                    def log = new File(output, "${name}-${round + 1}.log")
+                    println "Running ${name} (${round + 1}/${runs}), log: ${log}"
+                    log.withOutputStream { stream ->
+                        services.exec.javaexec {
+                            executable = launcher.get().executablePath.asFile.absolutePath
+                            workingDir output
+                            standardOutput = stream
+                            errorOutput = stream
+                            jvmArgs '--enable-native-access=ALL-UNNAMED', '-Xms512m', '-Xmx1400m',
+                                    '-XX:ActiveProcessorCount=4'
+                            classpath probe.get().archiveFile
+                            if (name == 'vanilla') {
+                                mainClass.set('io.github.gigglemastermc.bettergardening.benchmark.GardenBenchmark')
+                                classpath repo.fileTree(vanilla) { include '**/*.jar' }
+                                args plot.absolutePath
+                            } else {
+                                mainClass.set('net.fabricmc.loader.impl.launch.knot.KnotServer')
+                                classpath runtime
+                                if (jars.containsKey(name)) {
+                                    classpath jars[name]
+                                    systemProperty 'garden.loaded', 'true'
+                                }
+                                systemProperty 'fabric.development', 'true'
+                                systemProperty 'fabric.defaultModDistributionNamespace', 'official'
+                                systemProperty 'fabric-api.gametest', 'true'
+                                args 'nogui'
+                            }
+                        }
+                    }
+                    def text = log.getText('UTF-8')
+                    def samples = text.findAll(/GARDEN (\w+) ([\d.]+) ([\d.]+)/) { all, path, ns, bytes ->
+                        rows[path][name] << [ns.toDouble(), bytes.toDouble()]
+                        path
+                    }
+                    def paths = samples.toSet()
+                    def mode = jars.containsKey(name) ? 'mod' : 'base'
+                    operations.putIfAbsent(mode, paths)
+                    if (text.contains('/ERROR]') || !text.contains('required tests passed') ||
+                            paths.empty || paths.size() != samples.size() || operations[mode] != paths) {
+                        throw new GradleException("Incomplete benchmark in ${log}")
+                    }
+                }
+            }
+            if (!operations.mod.containsAll(operations.base)) {
+                throw new GradleException("Missing operations: ${operations.base - operations.mod}")
+            }
+            def median = { values -> values.sort()[runs.intdiv(2)] }
+            def result = ['operation,server,ns_per_op,bytes_per_op']
+            rows.each { path, byServer ->
+                byServer.each { name, samples ->
+                    result << "${path},${name},${median(samples*.get(0))},${median(samples*.get(1))}"
+                }
+            }
+            new File(output, 'results.csv').text = result.join('\n') + '\n'
+            println result.join('\n')
+        }
+    }
+}
