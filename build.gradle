@@ -1,0 +1,34 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
+}
+
+group = 'io.github.gigglemastermc'
+version = '0.0.1'
+
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'bettergardening_test'
+        enableClientGameTests = false
+    }
+}
+
+dependencies {
+    gametestImplementation fabricApi.module('fabric-gametest-api-v1', '0.168.0+26.3')
+}

@@ -1,0 +1,38 @@
+name: Quality
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    quality:
+        name: Build and GameTests on ${{ matrix.os }}
+        runs-on: ${{ matrix.os }}
+        timeout-minutes: 20
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [ubuntu-latest, windows-latest]
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v6
+
+            - name: Set up Java
+              uses: actions/setup-java@v6
+              with:
+                  distribution: temurin
+                  java-version: "25"
+                  cache: gradle
+
+            - name: Build and test on Linux
+              if: runner.os == 'Linux'
+              run: bash ./gradlew build runGameTest
+
+            - name: Build and test on Windows
+              if: runner.os == 'Windows'
+              run: .\gradlew.bat build runGameTest

@@ -1,0 +1,19 @@
+{
+    "schemaVersion": 1,
+    "id": "bettergardening",
+    "version": "${version}",
+    "name": "Better Gardening",
+    "description": "Vanilla-friendly gardening improvements for flowers, trees and decorative plants. Server-side only, no new blocks or items.",
+    "icon": "assets/bettergardening/icon.png",
+    "contact": {
+        "sources": "https://github.com/GiggleMasterMC/BetterGardening",
+        "issues": "https://github.com/GiggleMasterMC/BetterGardening/issues"
+    },
+    "environment": "server",
+    "mixins": ["bettergardening.mixins.json"],
+    "depends": {
+        "fabricloader": ">=0.20.1",
+        "minecraft": "26.3",
+        "java": ">=25"
+    }
+}

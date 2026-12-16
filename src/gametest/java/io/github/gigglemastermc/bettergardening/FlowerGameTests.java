@@ -1,0 +1,138 @@
+package io.github.gigglemastermc.bettergardening;
+
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.BoneMealItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.FlowerBedBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+public final class FlowerGameTests {
+    private static final BlockPos PLANT = new BlockPos(3, 2, 3);
+
+    @GameTest
+    public void oneMealDropsOneCopyAndLeavesTheFlowerInPlace(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.DIRT);
+        for (var flower : List.of(
+                Blocks.DANDELION, Blocks.GOLDEN_DANDELION, Blocks.POPPY, Blocks.BLUE_ORCHID,
+                Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.RED_TULIP, Blocks.ORANGE_TULIP,
+                Blocks.WHITE_TULIP, Blocks.PINK_TULIP, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER,
+                Blocks.LILY_OF_THE_VALLEY, Blocks.WITHER_ROSE, Blocks.TORCHFLOWER,
+                Blocks.OPEN_EYEBLOSSOM, Blocks.CLOSED_EYEBLOSSOM, Blocks.CACTUS_FLOWER)) {
+            checkFlower(helper, flower);
+        }
+        if (FabricLoader.getInstance().isModLoaded("friendsandfoes")) {
+            var buttercup = BuiltInRegistries.BLOCK.get(Identifier.parse("friendsandfoes:buttercup"));
+            checkFlower(helper, buttercup.orElseThrow().value());
+        }
+
+        helper.setBlock(PLANT.below(), Blocks.END_STONE);
+        checkFlower(helper, Blocks.CHORUS_FLOWER);
+        helper.setBlock(PLANT.above(), Blocks.STONE);
+        checkFlower(helper, Blocks.SPORE_BLOSSOM);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void tallFlowersDropOnlyOnce(GameTestHelper helper) {
+        var pos = PLANT.north(2);
+        for (var flower : List.of(
+                Blocks.SUNFLOWER, Blocks.PEONY, Blocks.ROSE_BUSH, Blocks.LILAC, Blocks.PITCHER_PLANT)) {
+            helper.setBlock(pos.below(), Blocks.DIRT);
+            DoublePlantBlock.placeAt(helper.getLevel(), flower.defaultBlockState(),
+                    helper.absolutePos(pos), Block.UPDATE_NONE);
+            click(helper, pos.above());
+            helper.assertBlockPresent(flower, pos);
+            helper.assertBlockPresent(flower, pos.above());
+            helper.assertItemEntityCountIs(flower.asItem(), pos.above(), 1, 1);
+            click(helper, pos);
+            helper.assertItemEntityCountIs(flower.asItem(), pos, 2, 2);
+            pos = pos.south();
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void petalsFillTheirBlockBeforeDroppingAnItem(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.DIRT);
+        for (var flower : List.of(Blocks.PINK_PETALS, Blocks.WILDFLOWERS)) {
+            helper.setBlock(PLANT, flower);
+            for (int amount = 2; amount <= 4; amount++) {
+                click(helper, PLANT);
+                helper.assertBlockProperty(PLANT, FlowerBedBlock.AMOUNT, amount);
+                helper.assertItemEntityNotPresent(flower.asItem(), PLANT, 1);
+            }
+            click(helper, PLANT);
+            helper.assertItemEntityCountIs(flower.asItem(), PLANT, 1, 1);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dispenserCanFarmFlowers(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.DIRT);
+        helper.setBlock(PLANT, Blocks.POPPY);
+        var source = helper.absolutePos(PLANT).north();
+        var level = helper.getLevel();
+        var state = Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.SOUTH);
+        level.setBlockAndUpdate(source, state);
+        var entity = (DispenserBlockEntity) level.getBlockEntity(source);
+        var meal = new ItemStack(Items.BONE_MEAL, 2);
+        DispenserBlock.DISPENSER_REGISTRY.get(Items.BONE_MEAL).dispense(
+                new BlockSource(level, source, state, entity), meal);
+        helper.assertValueEqual(meal.getCount(), 1, "Dispenser should spend one bone meal");
+        helper.assertBlockPresent(Blocks.POPPY, PLANT);
+        helper.assertItemEntityCountIs(Items.POPPY, PLANT, 1, 1);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void leavesAndFlowerPotsAreNotFlowers(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.STONE);
+        for (var block : List.of(
+                Blocks.CHERRY_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES, Blocks.POTTED_POPPY)) {
+            helper.setBlock(PLANT, block);
+            var meal = new ItemStack(Items.BONE_MEAL);
+            helper.assertFalse(BoneMealItem.growCrop(meal, helper.getLevel(), helper.absolutePos(PLANT)),
+                    "Unexpected growth on " + block);
+            helper.assertValueEqual(meal.getCount(), 1, "Invalid use should keep the bone meal");
+        }
+        helper.succeed();
+    }
+
+    private static void checkFlower(GameTestHelper helper, Block flower) {
+        helper.setBlock(PLANT, flower);
+        var before = helper.getBlockState(PLANT);
+        click(helper, PLANT);
+        helper.assertBlockState(PLANT, before);
+        helper.assertItemEntityCountIs(flower.asItem(), PLANT, 1, 1);
+    }
+
+    private static void click(GameTestHelper helper, BlockPos target) {
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var meal = new ItemStack(Items.BONE_MEAL, 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, meal);
+        var pos = helper.absolutePos(target);
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        meal.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        helper.assertValueEqual(
+                meal.getCount(), 1, "Bone meal left after using it on " + helper.getBlockState(target));
+    }
+}
