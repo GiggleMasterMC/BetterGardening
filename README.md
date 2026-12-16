@@ -40,4 +40,4 @@ The tests compare trunk height and direction against vanilla growth with fixed s
 
 Flower tests check the item cost, drop count and original plant, including both halves of tall flowers. With Friends&Foes installed, the tests also check buttercups
 
-[Changelog](CHANGELOG.md) · [Development](docs/development.md) · [Contributing](CONTRIBUTING.md)
+[Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) · [Development](docs/development.md) · [Contributing](CONTRIBUTING.md)
