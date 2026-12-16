@@ -8,13 +8,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -23,8 +20,6 @@ import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 public final class PlantGameTests {
     private static final BlockPos PLANT = new BlockPos(3, 2, 3);
@@ -252,12 +247,9 @@ public final class PlantGameTests {
     }
 
     private static int useBoneMeal(GameTestHelper helper, BlockPos target) {
-        var player = helper.makeMockPlayer(GameType.SURVIVAL);
-        var meal = new ItemStack(Items.BONE_MEAL, 2);
-        player.setItemInHand(InteractionHand.MAIN_HAND, meal);
-        var pos = helper.absolutePos(target);
-        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
-        meal.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+        var click = GameTestInteractions.boneMeal(helper, helper.absolutePos(target), 2);
+        var meal = click.getItemInHand();
+        meal.useOn(click);
         return meal.getCount();
     }
 }

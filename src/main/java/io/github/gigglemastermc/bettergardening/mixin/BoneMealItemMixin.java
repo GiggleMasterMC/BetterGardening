@@ -3,19 +3,14 @@ package io.github.gigglemastermc.bettergardening.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import io.github.gigglemastermc.bettergardening.AzaleaGrowthContext;
+import io.github.gigglemastermc.bettergardening.gardening.PlantPropagation;
+import io.github.gigglemastermc.bettergardening.tree.AzaleaGrowth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.BoneMealItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -37,19 +32,11 @@ abstract class BoneMealItemMixin {
             BlockPos pos,
             Operation<Boolean> grow,
             @Local(argsOnly = true) UseOnContext context) {
-        if (level instanceof ServerLevel server && context.getPlayer() != null && stack.is(Items.BONE_MEAL)) {
-            var state = level.getBlockState(pos);
-            boolean flowering = state.is(Blocks.FLOWERING_AZALEA);
-            if (flowering || state.is(Blocks.AZALEA)) {
-                var bend = new AzaleaGrowthContext(
-                        server,
-                        pos.immutable(),
-                        context.isSecondaryUseActive() ? null : context.getHorizontalDirection(),
-                        flowering);
-                return bend.grow(() -> grow.call(stack, level, pos));
-            }
+        var tree = AzaleaGrowth.forClick(context, stack, level, pos);
+        if (tree == null) {
+            return grow.call(stack, level, pos);
         }
-        return grow.call(stack, level, pos);
+        return tree.grow(() -> grow.call(stack, level, pos));
     }
 
     // Players and dispensers both pass through here with the target state already loaded
@@ -66,38 +53,8 @@ abstract class BoneMealItemMixin {
             BlockPos pos,
             CallbackInfoReturnable<Boolean> callback,
             @Local BlockState state) {
-        // Leave the entire attempt to a plant with its own bone meal behavior, even if it fails
-        if (state.getBlock() instanceof BonemealableBlock
-                || !(level instanceof ServerLevel)
-                || !stack.is(Items.BONE_MEAL)) {
-            return;
-        }
-
-        var copy = betterGardening$copyOf(state);
-        if (copy != Items.AIR) {
-            Block.popResource(level, pos, new ItemStack(copy));
-            stack.shrink(1);
+        if (level instanceof ServerLevel server && PlantPropagation.apply(server, pos, state, stack)) {
             callback.setReturnValue(true);
         }
-    }
-
-    private static Item betterGardening$copyOf(BlockState state) {
-        if (state.is(Blocks.LARGE_FERN)) {
-            return Items.FERN;
-        }
-        if (state.is(Blocks.LILY_PAD) || state.is(Blocks.HANGING_ROOTS)) {
-            return state.getBlock().asItem();
-        }
-
-        // The flowers tag also covers leaves and saplings that attract bees
-        if (!state.is(BlockTags.FLOWERS)
-                || state.is(Blocks.WITHER_ROSE)
-                || state.is(BlockTags.LEAVES)
-                || state.is(BlockTags.SAPLINGS)
-                || state.is(BlockTags.CROPS)
-                || state.hasBlockEntity()) {
-            return Items.AIR;
-        }
-        return state.getBlock().asItem();
     }
 }

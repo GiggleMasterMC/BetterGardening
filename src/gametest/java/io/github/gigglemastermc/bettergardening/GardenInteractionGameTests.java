@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class GardenInteractionGameTests {
@@ -145,9 +144,7 @@ public final class GardenInteractionGameTests {
     // Let Minecraft dispatch block vs item use and apply the game mode's costs
     private static void use(
             GameTestHelper helper, ServerPlayer player, InteractionHand hand, ItemStack stack) {
-        player.setItemInHand(hand, stack);
-        var pos = helper.absolutePos(TARGET);
-        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        var hit = GameTestInteractions.prepareBlockUse(player, hand, stack, helper.absolutePos(TARGET));
         player.gameMode.useItemOn(player, helper.getLevel(), stack, hand, hit);
     }
 }

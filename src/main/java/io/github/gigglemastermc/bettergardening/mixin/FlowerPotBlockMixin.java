@@ -2,17 +2,15 @@ package io.github.gigglemastermc.bettergardening.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import io.github.gigglemastermc.bettergardening.gardening.FlowerPots;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.stats.Stats;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -33,21 +31,10 @@ abstract class FlowerPotBlockMixin {
             BlockPos pos,
             Player player,
             @Local(ordinal = 1) BlockState replacement) {
-        if (!(level instanceof ServerLevel)
-                || current.is(replacement.getBlock())
-                || level.getBlockState(pos) != current
-                || !level.setBlockAndUpdate(pos, replacement)) {
-            return unchanged;
+        if (level instanceof ServerLevel server
+                && FlowerPots.repot(server, pos, current, replacement, player, stack)) {
+            return InteractionResult.SUCCESS_SERVER;
         }
-
-        if (!player.hasInfiniteMaterials()) {
-            var oldPlant = ((FlowerPotBlock) current.getBlock()).getPotted();
-            stack.shrink(1);
-            Containers.dropItemStack(
-                    level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(oldPlant));
-        }
-        level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-        player.awardStat(Stats.POT_FLOWER);
-        return InteractionResult.SUCCESS_SERVER;
+        return unchanged;
     }
 }

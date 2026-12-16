@@ -3,7 +3,8 @@ package io.github.gigglemastermc.bettergardening.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import io.github.gigglemastermc.bettergardening.AzaleaGrowthContext;
+import io.github.gigglemastermc.bettergardening.tree.AzaleaGrowth;
+import io.github.gigglemastermc.bettergardening.tree.SporeBlossoms;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
@@ -27,17 +28,14 @@ abstract class TreeFeatureMixin {
             int height,
             @Local(argsOnly = true) WorldGenLevel level,
             @Local(argsOnly = true) BlockPos origin) {
-        return AzaleaGrowthContext.at(level, origin) == null ? height : height + 1;
+        return height + AzaleaGrowth.extraHeight(level, origin);
     }
 
     // Only consider this tree's own logs once the leaves and decorations are in place
     @ModifyReturnValue(method = "updateLeaves", at = @At("TAIL"))
     private static DiscreteVoxelShape betterGardening$blossom(
             DiscreteVoxelShape leaves, LevelAccessor level, BoundingBox bounds, Set<BlockPos> logs) {
-        var current = AzaleaGrowthContext.current(level);
-        if (current != null) {
-            current.tryHangBlossom(logs);
-        }
+        SporeBlossoms.tryHang(AzaleaGrowth.current(level), logs);
         return leaves;
     }
 }

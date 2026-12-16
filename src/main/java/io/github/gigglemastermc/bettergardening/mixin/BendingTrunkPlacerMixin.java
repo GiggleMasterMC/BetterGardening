@@ -2,7 +2,7 @@ package io.github.gigglemastermc.bettergardening.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import io.github.gigglemastermc.bettergardening.AzaleaGrowthContext;
+import io.github.gigglemastermc.bettergardening.tree.AzaleaGrowth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
@@ -23,8 +23,7 @@ abstract class BendingTrunkPlacerMixin {
             Direction random,
             @Local(argsOnly = true) WorldGenLevel level,
             @Local(argsOnly = true) BlockPos origin) {
-        var current = AzaleaGrowthContext.at(level, origin);
-        return current == null || current.direction() == null ? random : current.direction();
+        return AzaleaGrowth.bend(level, origin, random);
     }
 
     // Keep the extra block below the canopy instead of adding another layer of foliage
@@ -38,6 +37,6 @@ abstract class BendingTrunkPlacerMixin {
             int start,
             @Local(argsOnly = true) WorldGenLevel level,
             @Local(argsOnly = true) BlockPos origin) {
-        return AzaleaGrowthContext.at(level, origin) == null ? start : start + 1;
+        return start + AzaleaGrowth.extraHeight(level, origin);
     }
 }

@@ -1,5 +1,7 @@
 package io.github.gigglemastermc.bettergardening;
 
+import io.github.gigglemastermc.bettergardening.tree.AzaleaGrowth;
+import io.github.gigglemastermc.bettergardening.tree.SporeBlossoms;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -8,20 +10,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 public final class AzaleaGameTests {
     private static final String PLOT = "bettergardening_test:plot";
@@ -128,12 +125,12 @@ public final class AzaleaGameTests {
         }
         level.setBlockAndUpdate(tip.east(), Blocks.OAK_LOG.defaultBlockState());
         level.setBlockAndUpdate(tip.below(), Blocks.STONE.defaultBlockState());
-        var tree = new AzaleaGrowthContext(level, origin, Direction.EAST, true);
+        var tree = new AzaleaGrowth(level, origin, Direction.EAST, true);
         for (int seed = 0; seed < 100; seed++) {
             level.getRandom().setSeed(seed);
             boolean expected = level.getRandom().nextInt(5) == 0;
             level.getRandom().setSeed(seed);
-            tree.tryHangBlossom(logs);
+            SporeBlossoms.tryHang(tree, logs);
             helper.assertValueEqual(level.getBlockState(inner.below()).is(Blocks.SPORE_BLOSSOM),
                     expected, "One 20% roll per tree");
             helper.assertTrue(level.getBlockState(tip.below()).is(Blocks.STONE), "Replaced a block");
@@ -167,25 +164,25 @@ public final class AzaleaGameTests {
     public void nestedGrowthRestoresTheOuterClickAfterAnException(GameTestHelper helper) {
         var level = helper.getLevel();
         var pos = helper.absolutePos(CENTER);
-        var outer = new AzaleaGrowthContext(level, pos, Direction.WEST, true);
-        var inner = new AzaleaGrowthContext(level, pos.east(), null, false);
+        var outer = new AzaleaGrowth(level, pos, Direction.WEST, true);
+        var inner = new AzaleaGrowth(level, pos.east(), null, false);
         var failure = new IllegalStateException("Interrupted growth");
 
         outer.grow(() -> {
             try {
                 inner.grow(() -> {
-                    helper.assertTrue(AzaleaGrowthContext.at(level, pos.east()) == inner, "Nested click");
-                    helper.assertTrue(AzaleaGrowthContext.at(level, pos) == null, "Wrong origin");
+                    helper.assertTrue(AzaleaGrowth.at(level, pos.east()) == inner, "Nested click");
+                    helper.assertTrue(AzaleaGrowth.at(level, pos) == null, "Wrong origin");
                     throw failure;
                 });
                 helper.fail("Growth swallowed the exception");
             } catch (IllegalStateException ex) {
                 helper.assertTrue(ex == failure, "Growth replaced the exception");
             }
-            helper.assertTrue(AzaleaGrowthContext.at(level, pos) == outer, "Outer click was lost");
+            helper.assertTrue(AzaleaGrowth.at(level, pos) == outer, "Outer click was lost");
             return true;
         });
-        helper.assertTrue(AzaleaGrowthContext.current(level) == null, "Outer click leaked");
+        helper.assertTrue(AzaleaGrowth.current(level) == null, "Outer click leaked");
         helper.succeed();
     }
 
@@ -227,16 +224,15 @@ public final class AzaleaGameTests {
 
     private static void useBoneMeal(
             GameTestHelper helper, BlockPos pos, Direction facing, boolean sneak, long seed) {
-        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var click = GameTestInteractions.boneMeal(helper, pos, 1);
+        var player = click.getPlayer();
         player.setYRot(facing.toYRot());
         player.setXRot(85);
         player.setShiftKeyDown(sneak);
-        var meal = new ItemStack(Items.BONE_MEAL);
-        player.setItemInHand(InteractionHand.MAIN_HAND, meal);
-        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
         helper.getLevel().getRandom().setSeed(seed);
-        meal.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
-        helper.assertTrue(AzaleaGrowthContext.current(helper.getLevel()) == null, "Growth context survived the click");
+        click.getItemInHand().useOn(click);
+        helper.assertTrue(AzaleaGrowth.current(helper.getLevel()) == null,
+                "Growth context survived the click");
     }
 
     private static int topLog(GameTestHelper helper, BlockPos pos) {
