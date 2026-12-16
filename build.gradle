@@ -21,6 +21,10 @@ processResources {
     }
 }
 
+tasks.named('jar', Jar) {
+    from('README.md')
+}
+
 fabricApi {
     configureTests {
         createSourceSet = true

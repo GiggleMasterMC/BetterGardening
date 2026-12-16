@@ -4,12 +4,27 @@
 
 Vanilla-friendly gardening improvements for flowers, trees and decorative plants. Server-side only, no new blocks or items.
 
-Version 0.0.5 for Minecraft 26.3 with Fabric
+Version 0.0.5 for Minecraft 26.3 with Fabric. This guide also ships as `README.md`
+inside the server JAR. The [project page](https://github.com/GiggleMasterMC/BetterGardening)
+has the illustrations and development notes
+
+## What works in each mode
+
+| Action | Survival | Creative | Dispenser |
+| --- | --- | --- | --- |
+| Grow one tuft, plant a flower sample or spread moss to one block | 1 bone meal on success | Keep the bone meal | No single-block control |
+| Copy a plant | 1 bone meal per copy | Keep the bone meal and get the drop | 1 bone meal per copy |
+| Grow an azalea | Taller tree, choose the bend | Same tree, keep the bone meal | Normal height and random bend, no spore blossom |
+| Trim a plant or undo a path | 1 durability on success | No tool wear | Neither action works |
+| Swap a potted plant | Use the new plant, drop the old one | No cost or drop | No swap |
+
+Adventure mode still checks whether you can use the item on the target block.
+The controls below use Minecraft's default key bindings
 
 ## Grow one block at a time
 
-Hold **Shift** to sneak and right-click the ground. **F** swaps your hands
-with the default controls. Without sneaking, grass and moss spread as usual
+Hold **Shift** to sneak and right-click the ground. **F** swaps your hands.
+Without sneaking, grass and moss spread as usual
 
 | Main hand | Offhand      | Click                        | Result                                 |
 | --------- | ------------ | ---------------------------- | -------------------------------------- |
@@ -20,9 +35,6 @@ with the default controls. Without sneaking, grass and moss spread as usual
 For example, aim at a grass block next to moss with bone meal in your main
 hand and your offhand empty. Sneak-click for a tuft of grass. If you want
 moss instead, press **F** before clicking. You can keep aiming at the same block
-
-Each successful shortcut costs **one bone meal** in Survival. Creative keeps
-the stack. Dispensers can't use these shortcuts
 
 ### Grass and flowers
 
@@ -35,7 +47,8 @@ You keep the sample. The new plant appears above the block without an item drop
 
 **Wither roses never work, even if renamed.** A tall flower, a spore blossom
 or anything else that isn't an eligible small flower also blocks the shortcut.
-If the spot or sample is invalid, nothing grows and you keep the bone meal
+If the spot or sample is invalid, nothing grows and you keep the bone meal.
+The shortcut won't fertilize the whole area by accident
 
 ### Moss
 
@@ -43,7 +56,7 @@ Leave your main hand empty and click the block you want to replace. It must
 share a face with a regular moss block. Above and below count. Diagonals,
 moss carpets and pale moss don't
 
-In vanilla 26.3, the following blocks work
+These 14 blocks can turn into moss in vanilla 26.3
 
 - Grass blocks, podzol and mycelium
 - Dirt, coarse dirt and rooted dirt
@@ -53,7 +66,12 @@ In vanilla 26.3, the following blocks work
 Only the clicked block changes. The shortcut adds no plants. If there's no
 adjacent moss or something is standing in the way on mud, you keep the bone
 meal. Click moss itself to spread it as usual. Cave vines keep their own
-bone meal behavior
+bone meal behavior. Putting bone meal in your offhand only selects moss when
+your main hand is empty
+
+For modpacks, the target must be in `minecraft:moss_replaceable`. Blocks with
+a block entity and blocks tagged `minecraft:moss_blocks` or `minecraft:cave_vines`
+are excluded. Only a regular moss block can start the spread
 
 ## Shears
 
@@ -65,8 +83,8 @@ Right-click a plant with shears to trim it. Break it with shears to harvest it a
 | Tall grass | Cut either half to leave short grass |
 | Large fern | Cut either half to leave a small fern |
 
-A successful cut drops nothing and costs one durability in Survival. Creative
-keeps the shears intact. Dispensers leave these plants alone
+Trimming drops nothing. Tall flowers stay tall, and shears can still stop kelp
+growth as usual. To collect a plant, break it instead
 
 ## Azaleas
 
@@ -76,15 +94,30 @@ Face the way you want the trunk to bend and use bone meal on an azalea or a flow
 
 The server uses your horizontal facing, so looking down at the plant works. Both kinds of azalea grow one block taller when you use bone meal, even while sneaking. They need an extra block of headroom. Dispensers and growth without a player keep the vanilla height and random bend
 
-Each flowering azalea you grow has a 20% chance to hang one spore blossom under the trunk. It hangs as far out along the bend as space allows. If every spot is occupied, the tree grows without a blossom
+Each flowering azalea you grow with bone meal gets one 20% chance to hang a
+spore blossom. It hangs under the furthest log along the bend with air below it.
+If there's no room, the tree grows without a blossom. Ordinary azaleas,
+dispensers and trees that grow on their own never get this extra blossom
 
 ## Flowers
 
-Use one bone meal on a planted flower to drop a copy without breaking the original. Dispensers work too. Pink petals and wildflowers fill their block first and drop a copy once it holds four
+Use bone meal on the planted flower itself. The original stays in place
+
+| Target | Result |
+| --- | --- |
+| Small flower, including a golden dandelion | One matching flower drops |
+| Either half of a tall flower, including a pitcher plant | One whole flower drops |
+| Pink petals or wildflowers | Fill the patch to four first. Each use after that drops one item |
+| Spore blossom or chorus flower | One matching flower drops |
+| Potted flower | Take it out and plant it first |
 
 **Wither roses cannot be copied.** Players and dispensers keep their bone meal when they try
 
-Golden dandelions, chorus flowers and spore blossoms can be copied. Modded flowers tagged `minecraft:flowers` work if they have an item and no bone meal behavior of their own. Bone meal still works as usual on leaves, saplings, crops and potted plants
+Modded flowers such as the Friends & Foes buttercup can work too. The block
+needs the `minecraft:flowers` tag and an item to drop. The mod skips blocks
+with a block entity or their own bone meal behavior, plus leaves, saplings and
+crops. For planting from your offhand, the flower also needs the
+`minecraft:small_flowers` tag and must be able to grow on grass
 
 ## Flower pots
 
@@ -106,7 +139,9 @@ A small fern still grows into a large fern first. If the ceiling is too low, you
 
 ## Dirt paths
 
-Sneak and use a shovel on a dirt path to turn it back into dirt. In Survival this costs one point of durability. If someone is standing on the path, the extra pixel of dirt would go through their feet. Clear the path and try again
+Sneak and right-click a dirt path with a shovel in either hand. You get plain
+dirt. Dirt is one pixel taller than a path, so move yourself and any mobs off
+the block first. A blocked attempt leaves the path and shovel intact
 
 ## Installation
 
