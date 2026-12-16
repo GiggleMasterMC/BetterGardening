@@ -65,6 +65,7 @@ abstract class BoneMealItemMixin {
         // The flowers tag also covers leaves and saplings that attract bees
         var state = level.getBlockState(pos);
         if (!state.is(BlockTags.FLOWERS)
+                || state.is(Blocks.WITHER_ROSE)
                 || state.getBlock() instanceof BonemealableBlock
                 || state.is(BlockTags.LEAVES)
                 || state.is(BlockTags.SAPLINGS)

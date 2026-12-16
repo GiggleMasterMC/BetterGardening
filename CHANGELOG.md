@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.2 for Minecraft 26.3
+
+- Wither roses no longer drop copies when players or dispensers use bone meal on them
+
 ## 0.0.1 for Minecraft 26.3
 
 - Both azalea types grow one block taller when a player uses bone meal

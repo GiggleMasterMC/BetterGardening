@@ -4,7 +4,7 @@
 
 Vanilla-friendly gardening improvements for flowers, trees and decorative plants. Server-side only, no new blocks or items.
 
-Version 0.0.1 for Minecraft 26.3 with Fabric
+Version 0.0.2 for Minecraft 26.3 with Fabric
 
 ## Azaleas
 
@@ -20,7 +20,9 @@ Each flowering azalea you grow has a 20% chance to hang one spore blossom under 
 
 Use one bone meal on a planted flower to drop a copy without breaking the original. Dispensers work too. Pink petals and wildflowers fill their block first and drop a copy once it holds four
 
-This includes wither roses, golden dandelions, chorus flowers and spore blossoms. Modded flowers tagged `minecraft:flowers` work if they have an item and no bone meal behavior of their own. Leaves, saplings, crops and potted plants keep their usual behavior
+**Wither roses cannot be copied.** Both players and dispensers keep their bone meal when they try
+
+Golden dandelions, chorus flowers and spore blossoms can be copied. Modded flowers tagged `minecraft:flowers` work if they have an item and no bone meal behavior of their own. Leaves, saplings, crops and potted plants keep their usual behavior
 
 ## Installation
 

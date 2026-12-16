@@ -34,7 +34,7 @@ public final class FlowerGameTests {
                 Blocks.DANDELION, Blocks.GOLDEN_DANDELION, Blocks.POPPY, Blocks.BLUE_ORCHID,
                 Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.RED_TULIP, Blocks.ORANGE_TULIP,
                 Blocks.WHITE_TULIP, Blocks.PINK_TULIP, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER,
-                Blocks.LILY_OF_THE_VALLEY, Blocks.WITHER_ROSE, Blocks.TORCHFLOWER,
+                Blocks.LILY_OF_THE_VALLEY, Blocks.TORCHFLOWER,
                 Blocks.OPEN_EYEBLOSSOM, Blocks.CLOSED_EYEBLOSSOM, Blocks.CACTUS_FLOWER)) {
             checkFlower(helper, flower);
         }
@@ -89,6 +89,26 @@ public final class FlowerGameTests {
     public void dispenserCanFarmFlowers(GameTestHelper helper) {
         helper.setBlock(PLANT.below(), Blocks.DIRT);
         helper.setBlock(PLANT, Blocks.POPPY);
+        helper.assertValueEqual(dispense(helper), 1, "Dispenser should spend one bone meal");
+        helper.assertBlockPresent(Blocks.POPPY, PLANT);
+        helper.assertItemEntityCountIs(Items.POPPY, PLANT, 1, 1);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void witherRosesCannotBeCopied(GameTestHelper helper) {
+        helper.setBlock(PLANT.below(), Blocks.SOUL_SAND);
+        helper.setBlock(PLANT, Blocks.WITHER_ROSE);
+        helper.assertValueEqual(useBoneMeal(helper, PLANT), 2, "Bone meal left in the player's hand");
+        helper.assertBlockPresent(Blocks.WITHER_ROSE, PLANT);
+        helper.assertItemEntityNotPresent(Items.WITHER_ROSE, PLANT, 1);
+        helper.assertValueEqual(dispense(helper), 2, "Bone meal left in the dispenser");
+        helper.assertBlockPresent(Blocks.WITHER_ROSE, PLANT);
+        helper.assertItemEntityNotPresent(Items.WITHER_ROSE, PLANT, 1);
+        helper.succeed();
+    }
+
+    private static int dispense(GameTestHelper helper) {
         var source = helper.absolutePos(PLANT).north();
         var level = helper.getLevel();
         var state = Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.SOUTH);
@@ -97,10 +117,7 @@ public final class FlowerGameTests {
         var meal = new ItemStack(Items.BONE_MEAL, 2);
         DispenserBlock.DISPENSER_REGISTRY.get(Items.BONE_MEAL).dispense(
                 new BlockSource(level, source, state, entity), meal);
-        helper.assertValueEqual(meal.getCount(), 1, "Dispenser should spend one bone meal");
-        helper.assertBlockPresent(Blocks.POPPY, PLANT);
-        helper.assertItemEntityCountIs(Items.POPPY, PLANT, 1, 1);
-        helper.succeed();
+        return meal.getCount();
     }
 
     @GameTest
@@ -126,13 +143,17 @@ public final class FlowerGameTests {
     }
 
     private static void click(GameTestHelper helper, BlockPos target) {
+        helper.assertValueEqual(
+                useBoneMeal(helper, target), 1, "Bone meal left after using it on " + helper.getBlockState(target));
+    }
+
+    private static int useBoneMeal(GameTestHelper helper, BlockPos target) {
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         var meal = new ItemStack(Items.BONE_MEAL, 2);
         player.setItemInHand(InteractionHand.MAIN_HAND, meal);
         var pos = helper.absolutePos(target);
         var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
         meal.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
-        helper.assertValueEqual(
-                meal.getCount(), 1, "Bone meal left after using it on " + helper.getBlockState(target));
+        return meal.getCount();
     }
 }
